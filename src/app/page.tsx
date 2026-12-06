@@ -1,32 +1,19 @@
-import { DemoModalProvider } from "@/components/landing/demo-modal-context";
-import Header from "@/components/landing/Header";
-import Hero from "@/components/landing/Hero";
-import BenefitsStrip from "@/components/landing/BenefitsStrip";
-import HowItWorks from "@/components/landing/HowItWorks";
-import RoleExperiences from "@/components/landing/RoleExperiences";
-import AssetHistory from "@/components/landing/AssetHistory";
-import FeaturesGrid from "@/components/landing/FeaturesGrid";
-import SecuritySection from "@/components/landing/SecuritySection";
-import FinalCta from "@/components/landing/FinalCta";
-import Footer from "@/components/landing/Footer";
-import DemoModal from "@/components/landing/DemoModal";
+import fs from "node:fs";
+import path from "node:path";
+import SiteScripts from "@/components/SiteScripts";
+
+export const dynamic = "force-static";
+
+/* The landing is static markup (src/site/landing.html) brought to life by the
+   scripts in src/site: language switch, industry switch, product views and links.
+   It is read once at build time; the page is prerendered. */
+const markup = fs.readFileSync(path.join(process.cwd(), "src/site/landing.html"), "utf8");
 
 export default function Home() {
   return (
-    <DemoModalProvider>
-      <Header />
-      <main>
-        <Hero />
-        <BenefitsStrip />
-        <HowItWorks />
-        <RoleExperiences />
-        <AssetHistory />
-        <FeaturesGrid />
-        <SecuritySection />
-        <FinalCta />
-      </main>
-      <Footer />
-      <DemoModal />
-    </DemoModalProvider>
+    <>
+      <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: markup }} />
+      <SiteScripts />
+    </>
   );
 }

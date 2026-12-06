@@ -1,0 +1,13 @@
+/* "Próximamente" pages (roadmap, contact, legal): same ground, type and buttons as the landing. */
+.cs{min-height:100svh;display:flex;flex-direction:column}
+.cs-top .wrap{display:flex;align-items:center;min-height:72px}
+.cs-logo{display:flex}
+.cs-logo img{height:28px;width:auto}
+.cs-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-block:clamp(40px,6vw,88px)}
+.cs-art{width:min(420px,86vw);height:auto;margin-bottom:clamp(20px,3vw,32px)}
+.cs-main h1{font-size:clamp(40px,4.6vw,60px)}
+.cs-main p{color:var(--muted);font-size:clamp(17px,1.4vw,20px);max-width:30em;margin:16px 0 clamp(26px,3vw,36px)}
+.cs-back{transform:rotate(180deg)}
+.cs-foot{margin-top:0;border-top:0;background:var(--navy);color:#9FB0D0;font-size:14.5px}
+.cs-foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:24px}
+.cs-foot img{height:22px;width:auto}
