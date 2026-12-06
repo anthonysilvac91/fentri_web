@@ -1,6 +1,17 @@
 /* Landing page: copy (ES/EN), product views and interactions. Global listeners
    are tied to `signal`, so a remount (client navigation back to /) starts clean. */
+import "./shared";
+
 export function boot(signal) {
+  /* everything started here is released when `signal` aborts (unmount) */
+  const observers = [], timers = [];
+  const watch = (o) => { observers.push(o); return o; };
+  const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
+  signal.addEventListener("abort", () => {
+    observers.forEach((o) => o.disconnect());
+    timers.forEach(clearTimeout);
+  }, { once: true });
+
   window.DICT = {
     es: {
       doc_title: "Fentri · Gestión de servicios y activos",
@@ -242,7 +253,7 @@ export function boot(signal) {
     svg.querySelectorAll("path").forEach((el) => el.setAttribute("d", p));
     document.getElementById("wf-nodes").innerHTML = n.map(([x, y], i) => `<span class="wn" style="left:${x}px;top:${y}px">0${i + 1}</span>`).join("");
   }
-  new ResizeObserver(drawPath).observe(wf);
+  watch(new ResizeObserver(drawPath)).observe(wf);
 
   /* mobile shows four questions until "Ver más preguntas" is pressed */
   const faqToggle = document.getElementById("faq-toggle");
@@ -250,7 +261,7 @@ export function boot(signal) {
     document.getElementById("faq").classList.add("all");
     faqToggle.setAttribute("aria-expanded", "true");
     faqToggle.hidden = true;
-  });
+  }, { signal });
 
   function render() {
     document.querySelectorAll("[data-pm-lang]").forEach((el) => el.classList.toggle("on", el.dataset.pmLang === F.state.lang));
@@ -291,8 +302,8 @@ export function boot(signal) {
     const d = window.DICT[F.state.lang];
     mb.setAttribute("aria-label", open ? d.menu_close : d.menu_open);
   };
-  mb.addEventListener("click", () => setMenu(mb.getAttribute("aria-expanded") !== "true"));
-  mnav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+  mb.addEventListener("click", () => setMenu(mb.getAttribute("aria-expanded") !== "true"), { signal });
+  mnav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); }, { signal });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mb.getAttribute("aria-expanded") === "true") { setMenu(false); mb.focus(); } }, { signal });
 
 
@@ -300,9 +311,9 @@ export function boot(signal) {
   const prob = document.getElementById("problema");
   if (!reduce && "IntersectionObserver" in window) {
     prob.classList.add("pre");
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => prob.classList.remove("pre"), 150); }
-    }, { threshold: .3 });
+    const io = watch(new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); later(() => prob.classList.remove("pre"), 150); }
+    }, { threshold: .3 }));
     io.observe(prob.querySelector(".ba"));
   }
 
@@ -310,9 +321,9 @@ export function boot(signal) {
   const how = document.getElementById("como");
   if (!reduce && "IntersectionObserver" in window) {
     how.classList.add("pre");
-    const io2 = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io2.disconnect(); setTimeout(() => how.classList.remove("pre"), 120); }
-    }, { threshold: .25 });
+    const io2 = watch(new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io2.disconnect(); later(() => how.classList.remove("pre"), 120); }
+    }, { threshold: .25 }));
     io2.observe(wf);
   }
 
@@ -328,18 +339,18 @@ export function boot(signal) {
       win.style.transform = "scale(" + k + ")";
       box.style.height = Math.ceil(win.offsetHeight * k) + "px";
     };
-    new ResizeObserver(fit).observe(box);
-    new ResizeObserver(fit).observe(win);
+    watch(new ResizeObserver(fit)).observe(box);
+    watch(new ResizeObserver(fit)).observe(win);
     fit();
   };
   fitTo(document.querySelector(".app"), document.querySelector(".app .win"), () => (window.matchMedia("(max-width: 600px)").matches ? 560 : 760));
   const lscr = document.querySelector(".lscreen"), lwin = document.getElementById("lap-win");
   const fitLap = () => { lwin.style.width = "760px"; lwin.style.transform = "scale(" + lscr.clientWidth / 760 + ")"; };
-  new ResizeObserver(fitLap).observe(lscr);
+  watch(new ResizeObserver(fitLap)).observe(lscr);
   fitLap();
   const screen = document.querySelector(".screen"), pm = screen.querySelector(".pm");
   const fitPhone = () => { pm.style.transform = "scale(" + screen.clientWidth / 390 + ")"; };
-  new ResizeObserver(fitPhone).observe(screen);
+  watch(new ResizeObserver(fitPhone)).observe(screen);
   window.addEventListener("resize", fitPhone, { signal });
   fitPhone();
 
@@ -347,7 +358,7 @@ export function boot(signal) {
   if (!reduce) {
     const phone = document.getElementById("hero-phone");
     phone.classList.add("wait");
-    setTimeout(() => { if (signal.aborted) return; heroDone = true; render(); }, 1300);
-    setTimeout(() => phone.classList.remove("wait"), 1800);
+    later(() => { heroDone = true; render(); }, 1300);
+    later(() => phone.classList.remove("wait"), 1800);
   }
 }

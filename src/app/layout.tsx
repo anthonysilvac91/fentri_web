@@ -25,17 +25,17 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "Fentri",
-    title: "Fentri · Gestiona tus servicios. Demuestra tus resultados.",
+    title: "Fentri · Gestiona tus servicios sobre los activos de tus clientes",
     description:
-      "Plataforma de gestión de servicios y activos. Organiza clientes, activos, equipos y trabajos en un solo lugar. 3 meses gratis, sin tarjeta de crédito.",
+      "Organiza tus trabajos, coordina a tu equipo y comparte los resultados desde una sola plataforma. 3 meses gratis, sin tarjeta de crédito.",
     locale: "es_ES",
     alternateLocale: ["en_US"],
   },
   twitter: {
     card: "summary",
-    title: "Fentri · Gestiona tus servicios. Demuestra tus resultados.",
+    title: "Fentri · Gestiona tus servicios sobre los activos de tus clientes",
     description:
-      "Plataforma de gestión de servicios y activos para empresas que prestan servicios sobre activos de sus clientes.",
+      "Organiza tus trabajos, coordina a tu equipo y comparte los resultados desde una sola plataforma. 3 meses gratis, sin tarjeta de crédito.",
   },
 };
 

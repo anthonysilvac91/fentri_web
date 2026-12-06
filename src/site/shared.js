@@ -1,6 +1,8 @@
 /* Fentri web: shared data, language switch, industry switch, configured links and
    click tracking. Sample content only: assets, clients, jobs and people below are
    illustrative. */
+import { FENTRI_CONFIG as CFG, urlFor } from "./config";
+
 {
   const INDUSTRIES = [
     {
@@ -142,17 +144,8 @@
   const emit = () => document.dispatchEvent(new CustomEvent("fentri:render", { detail: { ...state } }));
 
   /* ---------- configured links ---------- */
-  const CFG = window.FENTRI_CONFIG || { urls: {}, analytics: {}, previewPending: true };
   /* always visible; while unset a click does nothing */
   const PRIMARY = ["signup", "login", "roadmap", "contact", "terms", "privacy"];
-  function urlFor(key) {
-    const u = (CFG.urls || {})[key];
-    if (u) return u;
-    if (CFG.appBaseUrl && key === "signup") return CFG.appBaseUrl + "/signup";
-    if (CFG.appBaseUrl && key === "login") return CFG.appBaseUrl + "/login";
-    return null;
-  }
-
   function track(el) {
     const detail = { event: el.dataset.track, location: el.dataset.trackLoc || null, lang: state.lang };
     document.dispatchEvent(new CustomEvent("fentri:track", { detail }));
@@ -220,8 +213,8 @@
   }
 
   function init(signal) {
-    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-    document.querySelectorAll("[data-ind]").forEach((b) => b.addEventListener("click", () => setIndustry(b.dataset.ind)));
+    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang), { signal }));
+    document.querySelectorAll("[data-ind]").forEach((b) => b.addEventListener("click", () => setIndustry(b.dataset.ind), { signal }));
     wireLinks(signal);
     applyText();
     setIndustry(state.industry);
@@ -229,5 +222,3 @@
 
   window.FENTRI = { INDUSTRIES, state, t, ind, setLang, setIndustry, init };
 }
-
-export {};
